@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The platform rejects the German season image because of pixelation -->
+<delivery:ProductStatus xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:md="http://www.movielabs.com/schema/md/v2.26/md"
+	xmlns:manifest="http://www.movielabs.com/schema/manifest/v2.26/manifest"
+	xmlns:delivery="http://www.movielabs.com/schema/md/delivery/v2.26/delivery"
+	xsi:schemaLocation="http://www.movielabs.com/schema/md/delivery/v2.26/delivery https://www.movielabs.com/schema/delivery/v2.26/delivery-v2.26.xsd">
+	<delivery:Compatibility>
+		<md:SpecVersion>2.26</md:SpecVersion>
+		<md:Profile>MDC-1</md:Profile>
+	</delivery:Compatibility>
+	<delivery:Source>
+		<delivery:Platform>
+			<md:DisplayName>Example Platform</md:DisplayName>
+		</delivery:Platform>
+	</delivery:Source>
+	<delivery:Destination>
+		<delivery:Publisher>
+			<md:DisplayName>HBO</md:DisplayName>
+		</delivery:Publisher>
+	</delivery:Destination>
+	<delivery:Scope>
+		<delivery:ALID>md:alid:org:number.hbo.com:787232</delivery:ALID>
+		<delivery:Region>
+			<md:country>DE</md:country>
+		</delivery:Region>
+		<delivery:FormatProfile>HD</delivery:FormatProfile>
+	</delivery:Scope>
+	<delivery:OverallProgressCode media="Ready" artwork="Issue" metadata="Ready">Issue</delivery:OverallProgressCode>
+	<delivery:AssetStatus>
+		<delivery:AssetReference>
+			<delivery:MDDFID>
+				<delivery:ImageID>md:imageid:eidr-x:2D99-3C1C-9F31-3E10-3411-1:season5-photo.de</delivery:ImageID>
+			</delivery:MDDFID>
+		</delivery:AssetReference>
+		<delivery:ProgressCode>Error</delivery:ProgressCode>
+		<delivery:ErrorDescription>
+			<delivery:ErrorCategory>ARTWORK</delivery:ErrorCategory>
+			<delivery:ErrorTerm>PIXELATION-BLURRY</delivery:ErrorTerm>
+			<delivery:CategorySpecificInfo>
+				<delivery:Artwork>
+					<delivery:Area>
+						<delivery:XOffset>300</delivery:XOffset>
+						<delivery:YOffset>400</delivery:YOffset>
+						<delivery:Width>100</delivery:Width>
+						<delivery:Height>100</delivery:Height>
+					</delivery:Area>
+				</delivery:Artwork>
+			</delivery:CategorySpecificInfo>
+		</delivery:ErrorDescription>
+	</delivery:AssetStatus>
+</delivery:ProductStatus>

@@ -229,6 +229,77 @@ public class AvailsValidatorTest extends AvailValidator {
 		}
 	}
 
+	// ======== MDDF 2.26 ========
+
+	/**
+	 * Published 2.26 VEEP example. Declares the Avails namespace as the default (no prefix).
+	 */
+	@Test
+	public void testNoErrors_2_26() throws IOException, JDOMException {
+		MddfTarget target = initialize("Avails_noErrors_v2.26.xml");
+		execute(target);
+		try {
+			assertEquals(0, iLog.getCountForLevel(LogMgmt.LEV_FATAL));
+			assertEquals(0, iLog.getCountForLevel(LogMgmt.LEV_ERR));
+			assertEquals(0, iLog.getCountForLevel(LogMgmt.LEV_WARN));
+		} catch (AssertionFailedError e) {
+			dumpLog();
+			throw e;
+		}
+	}
+
+	/**
+	 * Same example as 2.25: 2.25 must still validate.
+	 */
+	@Test
+	public void testNoErrors_2_25() throws IOException, JDOMException {
+		MddfTarget target = initialize("Avails_noErrors_v2.25.xml");
+		execute(target);
+		try {
+			assertEquals(0, iLog.getCountForLevel(LogMgmt.LEV_FATAL));
+			assertEquals(0, iLog.getCountForLevel(LogMgmt.LEV_ERR));
+			assertEquals(0, iLog.getCountForLevel(LogMgmt.LEV_WARN));
+		} catch (AssertionFailedError e) {
+			dumpLog();
+			throw e;
+		}
+	}
+
+	/**
+	 * 2.26 features: Licensee, optional ShortDescription and the PackageLabel term are accepted;
+	 * assetProvided='yes' is an error and the deprecated 'true' is a warning.
+	 */
+	@Test
+	public void testFeatures_2_26() throws IOException, JDOMException {
+		MddfTarget target = initialize("Avails_features_v2.26.xml");
+		execute(target);
+		try {
+			assertEquals(0, iLog.getCountForLevel(LogMgmt.LEV_FATAL));
+			assertEquals(1, iLog.getCountForLevel(LogMgmt.LEV_ERR));
+			assertEquals(1, iLog.getCountForLevel(LogMgmt.LEV_WARN));
+		} catch (AssertionFailedError e) {
+			dumpLog();
+			throw e;
+		}
+	}
+
+	/**
+	 * In 2.25 assetProvided is xs:boolean, so 'true' is neither checked against the 2.26 vocab nor flagged.
+	 */
+	@Test
+	public void testAssetProvidedBoolean_2_25() throws IOException, JDOMException {
+		MddfTarget target = initialize("Avails_assetProvided_v2.25.xml");
+		execute(target);
+		try {
+			assertEquals(0, iLog.getCountForLevel(LogMgmt.LEV_FATAL));
+			assertEquals(0, iLog.getCountForLevel(LogMgmt.LEV_ERR));
+			assertEquals(0, iLog.getCountForLevel(LogMgmt.LEV_WARN));
+		} catch (AssertionFailedError e) {
+			dumpLog();
+			throw e;
+		}
+	}
+
 	protected void execute(MddfTarget target) throws IOException, JDOMException {
 		iLog.setPrintToConsole(false);
 		iLog.setMinLevel(LogMgmt.LEV_DEBUG);

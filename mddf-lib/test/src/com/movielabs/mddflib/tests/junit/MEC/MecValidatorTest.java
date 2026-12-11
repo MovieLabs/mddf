@@ -234,6 +234,42 @@ public class MecValidatorTest extends MecValidator {
 		}
 	}
 	
+	// ======== MDDF 2.26 ========
+
+	/**
+	 * Published 2.26 VEEP MEC. Declares md as the default namespace.
+	 */
+	@Test
+	public void test_v2_26() throws IOException, JDOMException {
+		MddfTarget target = initialize("mec/MEC_v2.26/MEC_noErrors_v2.26.xml");
+		execute(target);
+		try {
+			assertEquals(0, iLog.getCountForLevel(LogMgmt.LEV_FATAL));
+			assertEquals(0, iLog.getCountForLevel(LogMgmt.LEV_ERR));
+			assertEquals(0, iLog.getCountForLevel(LogMgmt.LEV_WARN));
+		} catch (AssertionFailedError e) {
+			dumpLog();
+			throw e;
+		}
+	}
+
+	/**
+	 * Group with @role/@roleCategory and Level, deprecated in 2.26: one warning per rule.
+	 */
+	@Test
+	public void testDeprecations_v2_26() throws IOException, JDOMException {
+		MddfTarget target = initialize("mec/MEC_v2.26/MEC_deprecations_v2.26.xml");
+		execute(target);
+		try {
+			assertEquals(0, iLog.getCountForLevel(LogMgmt.LEV_FATAL));
+			assertEquals(0, iLog.getCountForLevel(LogMgmt.LEV_ERR));
+			assertEquals(2, iLog.getCountForLevel(LogMgmt.LEV_WARN));
+		} catch (AssertionFailedError e) {
+			dumpLog();
+			throw e;
+		}
+	}
+
 	protected void execute(MddfTarget target) throws IOException, JDOMException {
 		iLog.setMinLevel(LogMgmt.LEV_DEBUG);
 		iLog.setPrintToConsole(false);

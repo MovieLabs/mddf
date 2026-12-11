@@ -354,6 +354,110 @@ public class ManifestValidatorTest extends ManifestValidator {
 	}
 	
 
+	// ======== MDDF 2.26 ========
+
+	/**
+	 * Published 2.26 VEEP manifest (Image/Encoding corrected to image/jpeg) with its referenced MEC.
+	 */
+	@Test
+	public void testNoErrors_2_26() throws IOException, JDOMException {
+		MddfTarget target = initialize("Manifest_v2.26/VEEP_Season5_E5_manifest.xml");
+		execute(target);
+		try {
+			assertEquals(0, iLog.getCountForLevel(LogMgmt.LEV_FATAL));
+			assertEquals(0, iLog.getCountForLevel(LogMgmt.LEV_ERR));
+			assertEquals(0, iLog.getCountForLevel(LogMgmt.LEV_WARN));
+		} catch (AssertionFailedError e) {
+			dumpLog();
+			throw e;
+		}
+	}
+
+	/**
+	 * Same manifest as 2.25: 2.25 must still validate.
+	 */
+	@Test
+	public void testNoErrors_2_25() throws IOException, JDOMException {
+		MddfTarget target = initialize("Manifest_v2.25/VEEP_Season5_E5_manifest.xml");
+		execute(target);
+		try {
+			assertEquals(0, iLog.getCountForLevel(LogMgmt.LEV_FATAL));
+			assertEquals(0, iLog.getCountForLevel(LogMgmt.LEV_ERR));
+			assertEquals(0, iLog.getCountForLevel(LogMgmt.LEV_WARN));
+		} catch (AssertionFailedError e) {
+			dumpLog();
+			throw e;
+		}
+	}
+
+	/**
+	 * Type3D 'half-left-right' (new in 2.26) is accepted; subtitle WPS is deprecated (warning).
+	 */
+	@Test
+	public void testFeatures_2_26() throws IOException, JDOMException {
+		MddfTarget target = initialize("Manifest_v2.26/Manifest_features_v2.26.xml");
+		execute(target);
+		try {
+			assertEquals(0, iLog.getCountForLevel(LogMgmt.LEV_FATAL));
+			assertEquals(0, iLog.getCountForLevel(LogMgmt.LEV_ERR));
+			assertEquals(1, iLog.getCountForLevel(LogMgmt.LEV_WARN));
+		} catch (AssertionFailedError e) {
+			dumpLog();
+			throw e;
+		}
+	}
+
+	/**
+	 * Type3D 'half-left-right' is not a 2.25 value.
+	 */
+	@Test
+	public void testType3D_2_25() throws IOException, JDOMException {
+		MddfTarget target = initialize("Manifest_v2.25/Manifest_features_v2.25.xml");
+		execute(target);
+		try {
+			assertEquals(0, iLog.getCountForLevel(LogMgmt.LEV_FATAL));
+			assertEquals(1, iLog.getCountForLevel(LogMgmt.LEV_ERR));
+			assertEquals(0, iLog.getCountForLevel(LogMgmt.LEV_WARN));
+		} catch (AssertionFailedError e) {
+			dumpLog();
+			throw e;
+		}
+	}
+
+	/**
+	 * File Manifest using FileDate.
+	 */
+	@Test
+	public void testFileManifest_FileDate_2_26() throws IOException, JDOMException {
+		MddfTarget target = initialize("Manifest_v2.26/FileManifest_FileDate_v2.26.xml");
+		execute(target);
+		try {
+			assertEquals(0, iLog.getCountForLevel(LogMgmt.LEV_FATAL));
+			assertEquals(0, iLog.getCountForLevel(LogMgmt.LEV_ERR));
+			assertEquals(0, iLog.getCountForLevel(LogMgmt.LEV_WARN));
+		} catch (AssertionFailedError e) {
+			dumpLog();
+			throw e;
+		}
+	}
+
+	/**
+	 * File Manifest using the deprecated FiileDate (warning).
+	 */
+	@Test
+	public void testFileManifest_FiileDate_2_26() throws IOException, JDOMException {
+		MddfTarget target = initialize("Manifest_v2.26/FileManifest_FiileDate_v2.26.xml");
+		execute(target);
+		try {
+			assertEquals(0, iLog.getCountForLevel(LogMgmt.LEV_FATAL));
+			assertEquals(0, iLog.getCountForLevel(LogMgmt.LEV_ERR));
+			assertEquals(1, iLog.getCountForLevel(LogMgmt.LEV_WARN));
+		} catch (AssertionFailedError e) {
+			dumpLog();
+			throw e;
+		}
+	}
+
 	protected void execute(MddfTarget target) throws IOException, JDOMException {
 		iLog.setPrintToConsole(false);
 		iLog.setMinLevel(iLog.LEV_DEBUG);

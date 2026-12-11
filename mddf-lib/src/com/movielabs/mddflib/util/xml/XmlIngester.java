@@ -385,9 +385,19 @@ public abstract class XmlIngester implements IssueLogger {
 			mdNSpace = Namespace.getNamespace("md", "http://www.movielabs.com/schema/md/v" + CM_VER + "/md");
 			break;
 		case "AOD":
+			/*
+			 * getReferencedXsdVersions() does not return the AOD version itself, and
+			 * deliveryNSpace must be reset to the file's version: otherwise it stays at
+			 * the v1.1 default and the AOD vocab checks match nothing for later versions.
+			 */
+			AOD_VER = mddfFmt.getVersion();
 			CM_VER = uses.get("MD");
 			MAN_VER = uses.get("MANIFEST");
-			AOD_VER = uses.get("AOD");
+			mdNSpace = Namespace.getNamespace("md", "http://www.movielabs.com/schema/md/v" + CM_VER + "/md");
+			manifestNSpace = Namespace.getNamespace("manifest",
+					MddfContext.NSPACE_MANIFEST_PREFIX + MAN_VER + MddfContext.NSPACE_MANIFEST_SUFFIX);
+			deliveryNSpace = Namespace.getNamespace("delivery",
+					MddfContext.NSPACE_AOD_PREFIX + AOD_VER + MddfContext.NSPACE_AOD_SUFFIX);
 		}
 	}
 

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Test fixture: 2.26 File Manifest using FileDate. FiileDate is deprecated as of v2.26. -->
+<manifest:FileManifest xmlns:manifest="http://www.movielabs.com/schema/manifest/v2.26/manifest"
+	xmlns:md="http://www.movielabs.com/schema/md/v2.26/md"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.movielabs.com/schema/manifest/v2.26/manifest https://www.movielabs.com/schema/manifest/v2.26/manifest-v2.26.xsd">
+	<manifest:PackageID>VEEP-S5E5-DE-001</manifest:PackageID>
+	<manifest:PackageDateTime>2016-09-23T12:00:00</manifest:PackageDateTime>
+	<manifest:Publisher>
+		<md:DisplayName>HBO</md:DisplayName>
+	</manifest:Publisher>
+	<manifest:TotalFilesInPackage>1</manifest:TotalFilesInPackage>
+	<manifest:FileInfo>
+		<manifest:Location>resources/VEEP__043_787232_858219_nonsubtitled.mov</manifest:Location>
+		<manifest:FileDate>2016-09-22</manifest:FileDate>
+		<manifest:Type>media</manifest:Type>
+		<manifest:Length>1048576</manifest:Length>
+	</manifest:FileInfo>
+</manifest:FileManifest>

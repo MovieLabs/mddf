@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Negotiated: the platform accepts the date and price -->
+<delivery:AssetOrder xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:md="http://www.movielabs.com/schema/md/v2.26/md"
+	xmlns:manifest="http://www.movielabs.com/schema/manifest/v2.26/manifest"
+	xmlns:delivery="http://www.movielabs.com/schema/md/delivery/v2.26/delivery"
+	xsi:schemaLocation="http://www.movielabs.com/schema/md/delivery/v2.26/delivery https://www.movielabs.com/schema/delivery/v2.26/delivery-v2.26.xsd">
+	<delivery:Compatibility>
+		<md:SpecVersion>2.26</md:SpecVersion>
+		<md:Profile>MDC-1</md:Profile>
+	</delivery:Compatibility>
+	<delivery:Source>
+		<delivery:Platform>
+			<md:DisplayName>Example Platform</md:DisplayName>
+		</delivery:Platform>
+	</delivery:Source>
+	<delivery:Destination>
+		<delivery:Publisher>
+			<md:DisplayName>HBO</md:DisplayName>
+		</delivery:Publisher>
+	</delivery:Destination>
+	<delivery:Scope>
+		<delivery:ALID>md:alid:org:number.hbo.com:787232</delivery:ALID>
+		<delivery:Region>
+			<md:country>DE</md:country>
+		</delivery:Region>
+		<delivery:FormatProfile>HD</delivery:FormatProfile>
+	</delivery:Scope>
+	<delivery:Asset>
+		<delivery:RequestCode>deliver</delivery:RequestCode>
+		<delivery:ExpectedDate>2016-10-15</delivery:ExpectedDate>
+		<delivery:BusinessTerms termName="price">
+			<md:Money currency="EUR">200</md:Money>
+		</delivery:BusinessTerms>
+		<delivery:Language audio="required">fr</delivery:Language>
+	</delivery:Asset>
+</delivery:AssetOrder>

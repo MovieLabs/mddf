@@ -493,6 +493,7 @@ public class ManifestValidator extends CMValidator {
 			return;
 		}
 		switch (MAN_VER) {
+		case "2.26":
 		case "2.25":
 		case "1.13":
 		case "1.12":
@@ -604,6 +605,9 @@ public class ManifestValidator extends CMValidator {
 			break;
 		case "2.25":
 			structVer = "2.25";
+			break;
+		case "2.26":
+			structVer = "2.26";
 			break;
 		default:
 			// Not supported for the version
