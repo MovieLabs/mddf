@@ -76,6 +76,28 @@ public class ManifestValidator extends CMValidator {
 
 	private Map<String, List<Element>> supportingRsrcLocations;
 	protected Map<MddfTarget, LogEntryFolder> supportingMECs;
+	/**
+	 * When <tt>false</tt>, MEC files referenced via
+	 * <tt>Metadata/ContainerReference/ContainerLocation</tt> are not opened.
+	 */
+	private boolean validateReferencedMecs = true;
+
+	/**
+	 * Set whether MEC files referenced by the Manifest (i.e., a
+	 * <tt>ContainerLocation</tt> within <tt>Metadata</tt>) are located and
+	 * validated along with the Manifest. The default is <tt>true</tt>: a referenced
+	 * file that can't be read is an error.
+	 * <p>
+	 * Set to <tt>false</tt> when only the Manifest itself is available (e.g., a
+	 * single file uploaded to an online validator). Each reference is then logged
+	 * as a notice saying the MEC file was not validated.
+	 * </p>
+	 * 
+	 * @param validateReferencedMecs
+	 */
+	public void setValidateReferencedMecs(boolean validateReferencedMecs) {
+		this.validateReferencedMecs = validateReferencedMecs;
+	}
 
 	/**
 	 * @param validateC
@@ -214,6 +236,12 @@ public class ManifestValidator extends CMValidator {
 	 * @param clocEl
 	 */
 	protected void validateMecUsage(String targetLoc, Element clocEl) {
+		if (!validateReferencedMecs) {
+			String msg = "Referenced MEC file " + new File(targetLoc).getName() + " was not validated";
+			String details = "Only the Manifest itself was checked. Validate the MEC file separately.";
+			logIssue(LogMgmt.TAG_MANIFEST, LogMgmt.LEV_NOTICE, clocEl, msg, details, null, logMsgSrcId);
+			return;
+		}
 		MecValidator mecTool = new MecValidator(validateC, loggingMgr);
 		/*
 		 * setting the parent ManifestValidator in a separate method rather than via a
