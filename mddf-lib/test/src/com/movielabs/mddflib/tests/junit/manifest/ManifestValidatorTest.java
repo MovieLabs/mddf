@@ -77,6 +77,7 @@ public class ManifestValidatorTest extends ManifestValidator {
 		curRootEl = null;
 		rootNS = null;
 		iLog.clearLog();
+		setValidateReferencedMecs(true);
 		iLog.setPrintToConsole(false);
 		iLog.setMinLevel(iLog.LEV_DEBUG);
 	}
@@ -359,6 +360,55 @@ public class ManifestValidatorTest extends ManifestValidator {
 	/**
 	 * Published 2.26 VEEP manifest (Image/Encoding corrected to image/jpeg) with its referenced MEC.
 	 */
+	@Test
+	public void testMmcExample_missingMecs() throws IOException, JDOMException {
+		/*
+		 * movielabs.com MMC example; its two referenced MEC files (./resources/...)
+		 * are not alongside it, which is an error when referenced MECs are validated.
+		 */
+		MddfTarget target = initialize("../mmc/MMC_Example1_simple.xml");
+		execute(target);
+		try {
+			assertEquals(0, iLog.getCountForLevel(LogMgmt.LEV_FATAL));
+			assertEquals(2, iLog.getCountForLevel(LogMgmt.LEV_ERR));
+		} catch (AssertionFailedError e) {
+			dumpLog();
+			throw e;
+		}
+	}
+
+	@Test
+	public void testMmcExample_referencedMecsNotValidated() throws IOException, JDOMException {
+		/* single-file validation (online validator): references become notices */
+		setValidateReferencedMecs(false);
+		MddfTarget target = initialize("../mmc/MMC_Example1_simple.xml");
+		execute(target);
+		try {
+			assertEquals(0, iLog.getCountForLevel(LogMgmt.LEV_FATAL));
+			assertEquals(0, iLog.getCountForLevel(LogMgmt.LEV_ERR));
+			assertEquals(0, iLog.getCountForLevel(LogMgmt.LEV_WARN));
+			assertEquals(2, iLog.getCountForLevel(LogMgmt.LEV_NOTICE));
+		} catch (AssertionFailedError e) {
+			dumpLog();
+			throw e;
+		}
+	}
+
+	@Test
+	public void testReferencedMecNotValidated_2_26() throws IOException, JDOMException {
+		/* the referenced MEC exists, but is skipped when the option is off */
+		setValidateReferencedMecs(false);
+		MddfTarget target = initialize("Manifest_v2.26/VEEP_Season5_E5_manifest.xml");
+		execute(target);
+		try {
+			assertEquals(0, iLog.getCountForLevel(LogMgmt.LEV_ERR));
+			assertEquals(1, iLog.getCountForLevel(LogMgmt.LEV_NOTICE));
+		} catch (AssertionFailedError e) {
+			dumpLog();
+			throw e;
+		}
+	}
+
 	@Test
 	public void testNoErrors_2_26() throws IOException, JDOMException {
 		MddfTarget target = initialize("Manifest_v2.26/VEEP_Season5_E5_manifest.xml");
