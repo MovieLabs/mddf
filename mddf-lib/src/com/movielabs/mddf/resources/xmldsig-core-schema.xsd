@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE schema
-  PUBLIC "-//W3C//DTD XMLSchema 200102//EN" "http://www.w3.org/2001/XMLSchema.dtd"
  [
    <!ATTLIST schema 
      xmlns:ds CDATA #FIXED "http://www.w3.org/2000/09/xmldsig#">
@@ -8,6 +7,11 @@
    <!ENTITY % p ''>
    <!ENTITY % s ''>
   ]>
+
+<!-- MovieLabs mddf-lib: the DOCTYPE's external ID (PUBLIC "-//W3C//DTD XMLSchema 200102//EN"
+     "http://www.w3.org/2001/XMLSchema.dtd") was removed so that loading this schema does not
+     download the DTD from w3.org, which throttles repeated requests and made validation fail
+     at random. The DTD is not needed to process the schema; nothing else is changed. -->
 
 <!-- Schema for XML Signatures
     http://www.w3.org/2000/09/xmldsig#
