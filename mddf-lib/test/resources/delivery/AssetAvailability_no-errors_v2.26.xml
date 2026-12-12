@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Push: HBO lists the VEEP S5 "Thanksgiving" tracks that exist for the Germany HD EST avail -->
+<delivery:AssetAvailability xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:md="http://www.movielabs.com/schema/md/v2.26/md"
+	xmlns:manifest="http://www.movielabs.com/schema/manifest/v2.26/manifest"
+	xmlns:delivery="http://www.movielabs.com/schema/md/delivery/v2.26/delivery"
+	xsi:schemaLocation="http://www.movielabs.com/schema/md/delivery/v2.26/delivery https://www.movielabs.com/schema/delivery/v2.26/delivery-v2.26.xsd">
+	<delivery:Compatibility>
+		<md:SpecVersion>2.26</md:SpecVersion>
+		<md:Profile>MDC-1</md:Profile>
+	</delivery:Compatibility>
+	<delivery:Source>
+		<delivery:Publisher>
+			<md:DisplayName>HBO</md:DisplayName>
+		</delivery:Publisher>
+	</delivery:Source>
+	<delivery:Destination>
+		<delivery:Platform>
+			<md:DisplayName>Example Platform</md:DisplayName>
+		</delivery:Platform>
+	</delivery:Destination>
+	<delivery:Scope>
+		<delivery:ALID>md:alid:org:number.hbo.com:787232</delivery:ALID>
+		<delivery:Region>
+			<md:country>DE</md:country>
+		</delivery:Region>
+		<delivery:FormatProfile>HD</delivery:FormatProfile>
+	</delivery:Scope>
+	<delivery:AssetDisposition>
+		<delivery:Track>
+			<manifest:Video VideoTrackID="md:vidtrackid:eidr-x:5783-D070-78E6-3AC5-E892-W:main.video">
+				<md:Type>primary</md:Type>
+				<md:Picture/>
+			</manifest:Video>
+		</delivery:Track>
+		<delivery:StatusCode>available</delivery:StatusCode>
+	</delivery:AssetDisposition>
+	<delivery:AssetDisposition>
+		<delivery:Track>
+			<manifest:Audio AudioTrackID="md:audtrackid:eidr-x:5783-D070-78E6-3AC5-E892-W:main.audio.en">
+				<md:Type>primary</md:Type>
+				<md:Language>en</md:Language>
+			</manifest:Audio>
+		</delivery:Track>
+		<delivery:StatusCode>available</delivery:StatusCode>
+	</delivery:AssetDisposition>
+	<delivery:AssetDisposition>
+		<delivery:Track>
+			<manifest:Audio AudioTrackID="md:audtrackid:eidr-x:5783-D070-78E6-3AC5-E892-W:main.audio.de">
+				<md:Type>primary</md:Type>
+				<md:Language dubbed="true">de</md:Language>
+			</manifest:Audio>
+		</delivery:Track>
+		<delivery:StatusCode>available</delivery:StatusCode>
+	</delivery:AssetDisposition>
+	<delivery:AssetDisposition>
+		<delivery:Track>
+			<manifest:Subtitle SubtitleTrackID="md:subtrackid:eidr-x:5783-D070-78E6-3AC5-E892-W:main.subtitle.de">
+				<md:Format>TTML</md:Format>
+				<md:Type>normal</md:Type>
+				<md:Language>de</md:Language>
+			</manifest:Subtitle>
+		</delivery:Track>
+		<delivery:StatusCode>available</delivery:StatusCode>
+	</delivery:AssetDisposition>
+</delivery:AssetAvailability>

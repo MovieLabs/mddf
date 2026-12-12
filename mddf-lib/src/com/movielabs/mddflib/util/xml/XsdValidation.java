@@ -174,12 +174,14 @@ public class XsdValidation {
 		for (Namespace nextNs : nsList) {
 			nsMap.put(nextNs.getPrefix(), nextNs);
 		}
-		// first ns in the list is the main one
-		String mddfType = nsList.get(0).getPrefix();
+		/*
+		 * Identify the schema from the root element's namespace URI, not its prefix.
+		 * A file may declare its primary namespace as the default (no prefix), e.g.
+		 * <AvailList xmlns="http://www.movielabs.com/schema/avails/v2.26/avails">,
+		 * as the published 2.26 examples do.
+		 */
+		String mddfType = identifySchemaType(rootEl);
 		String xsdVer = XmlIngester.identifyXsdVersion(rootEl);
-		// get the version used in the URI with the 'md' prefix:
-		String mdUri = nsMap.get("md").getURI();
-		String mdVer = extractVersionFromUri(mdUri, "md");
 		switch (mddfType) {
 		case "manifest":
 			switch (xsdVer) {
@@ -266,6 +268,26 @@ public class XsdValidation {
 			}
 		}
 		return status;
+	}
+
+	/**
+	 * @param rootEl
+	 * @return the MDDF schema type ('manifest', 'avails', 'mdmec' or
+	 *         'delivery') of the root element's namespace, as used in the XSD
+	 *         file name
+	 */
+	private static String identifySchemaType(Element rootEl) {
+		String nSpaceUri = rootEl.getNamespaceURI();
+		if (nSpaceUri.contains("manifest")) {
+			return "manifest";
+		} else if (nSpaceUri.contains("avails")) {
+			return "avails";
+		} else if (nSpaceUri.contains("mdmec")) {
+			return "mdmec";
+		} else if (nSpaceUri.contains("delivery")) {
+			return "delivery";
+		}
+		return rootEl.getNamespacePrefix();
 	}
 
 	protected String extractVersionFromUri(String nSpaceUri, String mddfType) {

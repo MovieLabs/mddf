@@ -287,6 +287,14 @@ public class AvailValidator extends CMValidator implements IssueLogger {
 		validateVocab(primaryNS, "AssetLanguage", null, "@asset", allowed, docRef, true, true);
 		validateVocab(primaryNS, "HoldbackLanguage", null, "@asset", allowed, docRef, true, true);
 
+		/*
+		 * v2.26 changed AssetLanguage@assetProvided from xs:boolean to xs:string. The
+		 * vocab is only defined for v2.26 and later; earlier versions return null and
+		 * the check is skipped. Deprecated 'true'/'false' are flagged in structure_avail.
+		 */
+		allowed = availVocab.optJSONArray("AssetLanguage@assetProvided");
+		validateVocab(primaryNS, "AssetLanguage", null, "@assetProvided", allowed, docRef, true, true);
+
 		// allowed = availVocab.optJSONArray("LicenseRightsDescription");
 		// srcRef = LogReference.getRef(doc, "avail07");
 		// validateVocab(primaryNS, "Transaction", primaryNS,
@@ -383,6 +391,9 @@ public class AvailValidator extends CMValidator implements IssueLogger {
 		 */
 		String structVer = null;
 		switch (availSchemaVer) {
+		case "2.26":
+			structVer = "2.26";
+			break;
 		case "2.25":
 			structVer = "2.25";
 			break;

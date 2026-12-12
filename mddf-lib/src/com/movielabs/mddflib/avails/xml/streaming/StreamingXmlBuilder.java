@@ -229,6 +229,13 @@ public class StreamingXmlBuilder extends AbstractXmlBuilder {
 	 * processing.
 	 */
 	public static final int TERMINATION_THRESHOLD = 5;
+	/**
+	 * Value for the <tt>sheetNum</tt> argument of <tt>convert()</tt> indicating
+	 * the data sheet should be identified by name.
+	 */
+	public static final int AUTO_SELECT_SHEET = -1;
+	private static final java.util.regex.Pattern NON_DATA_SHEET = java.util.regex.Pattern.compile(
+			"instruction|faq|dictionary|definition|read ?me|change ?(log|history)|revision|vocab|\\blists?\\b|lookup|valid values");
 
 	private LogMgmt logger;
 	private Version templateVersion;
@@ -376,7 +383,9 @@ public class StreamingXmlBuilder extends AbstractXmlBuilder {
 	 * implemented.
 	 * 
 	 * @param srcXslxFile
-	 * @param sheetNum
+	 * @param sheetNum   index of the sheet to convert, or
+	 *                   <tt>AUTO_SELECT_SHEET</tt> to have the data sheet
+	 *                   identified by name (see <tt>selectDataSheet()</tt>)
 	 * @param shortDesc
 	 * @return results
 	 * @throws IllegalStateException
@@ -415,7 +424,7 @@ public class StreamingXmlBuilder extends AbstractXmlBuilder {
 					mddfTarget, moduleId);
 			return null;
 		}
-		Document xmlDoc = makeXmlAsJDom(mddfTarget, inStream, 0, shortDesc);
+		Document xmlDoc = makeXmlAsJDom(mddfTarget, inStream, sheetNum, shortDesc);
 		results.put("xlsx", srcXslxFile);
 		results.put("xml", xmlDoc);
 		results.put("pedigree", pedigreeMap);
@@ -461,15 +470,30 @@ public class StreamingXmlBuilder extends AbstractXmlBuilder {
 			XSSFReader xssfReader = new XSSFReader(xlsxPackage);
 			StylesTable styles = xssfReader.getStylesTable();
 			ReadOnlySharedStringsTable strings = new ReadOnlySharedStringsTable(xlsxPackage);
+			if (sheetNum == AUTO_SELECT_SHEET) {
+				List<String> sheetNames = new ArrayList<String>();
+				XSSFReader.SheetIterator nameIter = (XSSFReader.SheetIterator) xssfReader.getSheetsData();
+				while (nameIter.hasNext()) {
+					try (InputStream stream = nameIter.next()) {
+						sheetNames.add(nameIter.getSheetName());
+					}
+				}
+				sheetNum = selectDataSheet(sheetNames);
+				if (sheetNum < 0) {
+					String msg = "Unable to identify the Avails data sheet; the workbook contains only "
+							+ sheetNames;
+					logger.log(LogMgmt.LEV_ERR, LogMgmt.TAG_XLATE, msg, null, moduleId);
+					return null;
+				}
+			}
 			XSSFReader.SheetIterator iter = (XSSFReader.SheetIterator) xssfReader.getSheetsData();
 			int index = 0;
 			while (iter.hasNext()) {
 				try (InputStream stream = iter.next()) {
 					/*
-					 * Is this the correct sheet? Note we identify sheet by the index number, not
-					 * the name.
+					 * Is this the correct sheet? Note we identify sheet by the index number. Use
+					 * AUTO_SELECT_SHEET to have the index determined from the sheet names.
 					 */
-					// TODO: Allow use of sheet-name to ID the desired sheet
 					if (index == sheetNum) {
 						String sheetName = iter.getSheetName();
 						String msg = "Ingesting Sheet " + sheetName;
@@ -502,8 +526,39 @@ public class StreamingXmlBuilder extends AbstractXmlBuilder {
 	}
 
 	/**
-	 * 
+	 * Identify which sheet in a workbook holds the Avails data, using the sheet
+	 * names. The MovieLabs templates for v1.8 and later start with instruction
+	 * sheets (e.g., 'General Instructions and FAQ') and put the data on the
+	 * 'Avails-TitleList' sheet. Older (v1.7) templates and many partner files have
+	 * the data on the first sheet.
+	 * <p>
+	 * Selection order:
+	 * <ol>
+	 * <li>a sheet named 'Avails-TitleList' (case is ignored)</li>
+	 * <li>the first sheet whose name does not mark it as instructions or
+	 * reference material (instructions, FAQ, data dictionary, definitions,
+	 * read-me, change history, vocabulary or value lists)</li>
+	 * </ol>
+	 * </p>
+	 *
+	 * @param sheetNames names of the sheets, in workbook order
+	 * @return index of the data sheet or -1 if none was found
 	 */
+	public static int selectDataSheet(List<String> sheetNames) {
+		for (int i = 0; i < sheetNames.size(); i++) {
+			if (sheetNames.get(i).trim().equalsIgnoreCase("Avails-TitleList")) {
+				return i;
+			}
+		}
+		for (int i = 0; i < sheetNames.size(); i++) {
+			String name = sheetNames.get(i).toLowerCase();
+			if (!NON_DATA_SHEET.matcher(name).find()) {
+				return i;
+			}
+		}
+		return -1;
+	}
+
 	private Document initializeDoc() {
 		// Create and initialize Document...
 		Document doc = new Document();
@@ -614,8 +669,12 @@ public class StreamingXmlBuilder extends AbstractXmlBuilder {
 				// 3rd row has been left blank (i.e., no '//OPT or //REQ comments)
 				return;
 			}
-			if (row[1].startsWith("//")) {
+			if (row.length > 1 && row[1] != null && row[1].startsWith("//")) {
 				// row contains comments
+				return;
+			}
+			if (isVersionRow(row)) {
+				// v1.8+ templates: 3rd row holds only the template version (e.g. '1.9') in column A
 				return;
 			}
 		default:
@@ -635,6 +694,22 @@ public class StreamingXmlBuilder extends AbstractXmlBuilder {
 				logger.log(LogMgmt.LEV_ERR, LogMgmt.TAG_XLATE, msg, null, moduleId);
 			}
 		}
+	}
+
+	/**
+	 * @return <tt>true</tt> if column A holds a version number (e.g., '1.9') and
+	 *         every other cell is empty
+	 */
+	static boolean isVersionRow(String[] row) {
+		if (row == null || row.length == 0 || row[0] == null || !row[0].trim().matches("\\d+(\\.\\d+)+")) {
+			return false;
+		}
+		for (int i = 1; i < row.length; i++) {
+			if (row[i] != null && !row[i].trim().isEmpty()) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	/**

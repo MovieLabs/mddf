@@ -26,6 +26,7 @@ import java.io.File;
 import java.io.IOException;
 import java.io.StringReader;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -33,6 +34,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
+import java.util.TreeMap;
 
 import org.jdom2.Attribute;
 import org.jdom2.Comment;
@@ -125,6 +127,12 @@ public class Translator {
 	 */
 	private static Map<FILE_FMT, List<FILE_FMT>> supported = new HashMap<FILE_FMT, List<FILE_FMT>>();
 	private static MddfTarget curTarget;
+	/**
+	 * Avails XML versions released after v2.5.2. Their structure differs from v2.5
+	 * only in small ways, so they are translated by way of v2.5 (see
+	 * <tt>downgradeToV2_5()</tt> and <tt>upgradeToV2_26()</tt>).
+	 */
+	private static final List<String> POST_2_5_VERSIONS = Arrays.asList("2.6", "2.6.1", "2.7", "2.25", "2.26");
 
 	static {
 		/* identify what a given format may be translated TO */
@@ -241,6 +249,32 @@ public class Translator {
 		// formats that a v2.5 file may xlated TO...
 		for_AVAILS_2_5_2.add(FILE_FMT.AVAILS_1_9);
 		supported.put(FILE_FMT.AVAILS_2_5_2, for_AVAILS_2_5_2);
+
+		// ........................................................
+		/*
+		 * Excel v1.9 is ingested as v2.5 XML. Later XML versions may be translated to
+		 * Excel v1.9 (with loss of any content added after v2.5).
+		 */
+		List<FILE_FMT> for_AVAILS_1_9 = new ArrayList<FILE_FMT>();
+		for_AVAILS_1_9.add(FILE_FMT.AVAILS_2_5);
+		supported.put(FILE_FMT.AVAILS_1_9, for_AVAILS_1_9);
+		FILE_FMT[] post2_5 = { FILE_FMT.AVAILS_2_6, FILE_FMT.AVAILS_2_6_1, FILE_FMT.AVAILS_2_7,
+				FILE_FMT.AVAILS_2_25 };
+		for (FILE_FMT srcFmt : post2_5) {
+			List<FILE_FMT> targets = new ArrayList<FILE_FMT>();
+			targets.add(FILE_FMT.AVAILS_1_9);
+			supported.put(srcFmt, targets);
+		}
+		/*
+		 * v2.26 ("One Release, One Version") is a target for every other Avails
+		 * format.
+		 */
+		for (List<FILE_FMT> targets : supported.values()) {
+			targets.add(FILE_FMT.AVAILS_2_26);
+		}
+		List<FILE_FMT> for_AVAILS_2_26 = new ArrayList<FILE_FMT>();
+		for_AVAILS_2_26.add(FILE_FMT.AVAILS_1_9);
+		supported.put(FILE_FMT.AVAILS_2_26, for_AVAILS_2_26);
 	}
 
 	/**
@@ -541,6 +575,12 @@ public class Translator {
 						// Unsupported request
 						break;
 					}
+					break;
+			case AVAILS_2_26:
+				outputDoc = upgradeToV2_26(inputTarget, curVersion, curFmt, logMgr);
+				break;
+			default:
+				break;
 			}
 			if (outputDoc != null) {
 				addXlateHistory(outputDoc, curFmt, targetFmt);
@@ -653,7 +693,16 @@ public class Translator {
 			throw new UnsupportedOperationException("Conversion to Avails xlsx " + targetXlsxFormat.name()
 					+ " from XML v" + curVersion + " not supported");
 		}
-		Document xmlDoc = convertToXml(inputTarget, targetXmlFmt, logMgr);
+		Document xmlDoc;
+		if (POST_2_5_VERSIONS.contains(curVersion)) {
+			if (targetXlsxFormat != FILE_FMT.AVAILS_1_9) {
+				throw new UnsupportedOperationException("Conversion to Avails xlsx " + targetXlsxFormat.name()
+						+ " from XML v" + curVersion + " not supported; use Avails xlsx v1.9");
+			}
+			xmlDoc = downgradeToV2_5(inputTarget, curVersion, logMgr);
+		} else {
+			xmlDoc = convertToXml(inputTarget, targetXmlFmt, logMgr);
+		}
 		XlsxBuilder converter = null;
 		switch (excelVer) {  
 		case V1_7_3:
@@ -945,6 +994,143 @@ public class Translator {
 	 * @param targetFmt
 	 * @return
 	 */
+	/**
+	 * Translate an Avails XML document to v2.26. Versions earlier than v2.5 are
+	 * first up-converted to v2.5. The remaining changes are the namespaces and the
+	 * renamed OfferStatus EIDR identifiers.
+	 * <p>
+	 * <tt>AssetLanguage@assetProvided</tt> values of 'true' and 'false' are
+	 * deprecated in v2.26 but are left as-is because the intended value ('audio',
+	 * 'subtitle' or 'subdub') can not be determined. A notice is logged when they
+	 * are present.
+	 * </p>
+	 *
+	 * @return the v2.26 document or <tt>null</tt> if the source version is not
+	 *         supported
+	 */
+	private static Document upgradeToV2_26(MddfTarget inputTarget, String curVersion, FILE_FMT curFmt,
+			LogMgmt logMgr) {
+		Document srcDoc = inputTarget.getXmlDoc();
+		FILE_FMT srcFmt = curFmt;
+		switch (curVersion) {
+		case "2.5":
+		case "2.5.2":
+		case "2.6":
+		case "2.6.1":
+		case "2.7":
+		case "2.25":
+			break;
+		case "2.1":
+		case "2.2":
+		case "2.2.1":
+		case "2.2.2":
+		case "2.3":
+		case "2.4":
+			srcDoc = convertToXml(inputTarget, FILE_FMT.AVAILS_2_5, logMgr);
+			srcFmt = FILE_FMT.AVAILS_2_5;
+			break;
+		default:
+			return null;
+		}
+		Document outDoc = simpleConversion(srcDoc, srcFmt, FILE_FMT.AVAILS_2_26);
+		Namespace availsNS = MddfContext.getRequiredNamespaces(FILE_FMT.AVAILS_2_26).get("AVAILS");
+		Element rootEl = outDoc.getRootElement();
+		renameElements(rootEl, availsNS, "EIDRTitleURN", "EIDRTitle-URN");
+		renameElements(rootEl, availsNS, "EIDREditURN", "EIDREdit-URN");
+		int boolCnt = 0;
+		for (Element el : rootEl.getDescendants(Filters.element(availsNS))) {
+			String provided = el.getAttributeValue("assetProvided");
+			if (provided != null && (provided.equals("true") || provided.equals("false"))) {
+				boolCnt++;
+			}
+		}
+		if (boolCnt > 0) {
+			String msg = boolCnt + " AssetLanguage@assetProvided value(s) are 'true' or 'false', which is deprecated in"
+					+ " v2.26. Replace with 'audio', 'subtitle' or 'subdub'.";
+			logMgr.log(LogMgmt.LEV_NOTICE, LogMgmt.TAG_XLATE, msg, inputTarget, moduleId);
+		}
+		return outDoc;
+	}
+
+	/**
+	 * Produce a v2.5 representation of an Avails XML document that uses a later
+	 * version (v2.6 to v2.26). The result is used to generate Excel v1.9 and is
+	 * not intended to be a valid v2.5 document. Content added after v2.5 has no
+	 * Excel v1.9 column; a warning lists what was found so the user knows it was
+	 * not carried over.
+	 *
+	 * @return a new document; the source document is not modified
+	 */
+	private static Document downgradeToV2_5(MddfTarget inputTarget, String curVersion, LogMgmt logMgr) {
+		FILE_FMT curFmt = MddfContext.identifyMddfFormat("avails", curVersion);
+		Document outDoc = simpleConversion(inputTarget.getXmlDoc(), curFmt, FILE_FMT.AVAILS_2_5);
+		Map<String, Namespace> nsMap = MddfContext.getRequiredNamespaces(FILE_FMT.AVAILS_2_5);
+		Namespace availsNS = nsMap.get("AVAILS");
+		Element rootEl = outDoc.getRootElement();
+		renameElements(rootEl, availsNS, "EIDRTitle-URN", "EIDRTitleURN");
+		renameElements(rootEl, availsNS, "EIDREdit-URN", "EIDREditURN");
+		int mappedCnt = 0;
+		Map<String, Integer> notCarried = new TreeMap<String, Integer>();
+		for (Element el : rootEl.getDescendants(Filters.element())) {
+			Namespace ns = el.getNamespace();
+			String name = el.getName();
+			if (!ns.equals(availsNS)) {
+				Element parent = el.getParentElement();
+				if (parent != null && parent.getNamespace().equals(availsNS) && parent.getName().equals("Asset")
+						&& !ns.equals(nsMap.get("MD")) && !ns.equals(nsMap.get("MDMEC"))) {
+					countItem(notCarried, "Asset extension element " + el.getQualifiedName());
+				}
+				continue;
+			}
+			String provided = el.getAttributeValue("assetProvided");
+			if (provided != null && (provided.equals("audio") || provided.equals("subtitle")
+					|| provided.equals("subdub"))) {
+				// v2.26 values 'audio', 'subtitle' and 'subdub' all indicate the asset is provided
+				el.setAttribute("assetProvided", "true");
+				mappedCnt++;
+			}
+			for (String attName : new String[] { "descriptive", "signed", "timestamp" }) {
+				if (el.getAttribute(attName) != null) {
+					countItem(notCarried, name + "@" + attName);
+				}
+			}
+			if (name.equals("Licensee") && el.getParentElement().getName().equals("Avail")) {
+				countItem(notCarried, "Avail/Licensee");
+			}
+		}
+		if (mappedCnt > 0) {
+			String msg = mappedCnt + " AssetLanguage@assetProvided value(s) of 'audio', 'subtitle' or 'subdub'"
+					+ " were translated as 'true' (Excel v1.9 only indicates whether the asset is provided)";
+			logMgr.log(LogMgmt.LEV_NOTICE, LogMgmt.TAG_XLATE, msg, inputTarget, moduleId);
+		}
+		if (!notCarried.isEmpty()) {
+			StringBuilder msg = new StringBuilder("Excel v1.9 has no column for content added after Avails v2.5;"
+					+ " not carried over: ");
+			String sep = "";
+			for (Map.Entry<String, Integer> entry : notCarried.entrySet()) {
+				msg.append(sep).append(entry.getKey()).append(" (").append(entry.getValue()).append(")");
+				sep = ", ";
+			}
+			logMgr.log(LogMgmt.LEV_WARN, LogMgmt.TAG_XLATE, msg.toString(), inputTarget, moduleId);
+		}
+		return outDoc;
+	}
+
+	private static void countItem(Map<String, Integer> counts, String key) {
+		Integer cnt = counts.get(key);
+		counts.put(key, (cnt == null) ? 1 : cnt + 1);
+	}
+
+	private static void renameElements(Element rootEl, Namespace ns, String oldName, String newName) {
+		List<Element> targets = new ArrayList<Element>();
+		for (Element el : rootEl.getDescendants(Filters.element(oldName, ns))) {
+			targets.add(el);
+		}
+		for (Element el : targets) {
+			el.setName(newName);
+		}
+	}
+
 	private static Document simpleConversion(Document xmlDocIn, FILE_FMT srcFmt, FILE_FMT targetFmt) {
 		XMLOutputter outputter = new XMLOutputter();
 		String inDoc = outputter.outputString(xmlDocIn);

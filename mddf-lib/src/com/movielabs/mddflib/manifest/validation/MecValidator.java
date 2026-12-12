@@ -193,6 +193,7 @@ public class MecValidator extends CMValidator {
 			structVer = "2.8";
 			break;
 		case "2.25":
+		case "2.26":
 			structVer = "2.8";
 			break;
 		default:
